@@ -10,17 +10,15 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 class Product(Base):
-    """Modelo del catálogo de productos de un vendedor."""
-
     __tablename__ = "products"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    sellerId = Column("seller_id", Integer, nullable=False)
+    seller_id = Column("seller_id", Integer, nullable=False)
     title = Column(String, nullable=False)
     description = Column(String, nullable=False)
     price = Column(Numeric(10, 2), nullable=False)
-    createdAt = Column("created_at", DateTime, nullable=False, server_default=func.now())
-    updatedAt = Column(
+    created_at = Column("created_at", DateTime, nullable=False, server_default=func.now())
+    updated_at = Column(
         "updated_at", DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
