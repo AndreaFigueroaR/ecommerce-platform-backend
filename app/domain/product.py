@@ -15,13 +15,13 @@ class Product(Base):
     __tablename__ = "products"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    seller_id = Column(Integer, nullable=False)
+    sellerId = Column("seller_id", Integer, nullable=False)
     title = Column(String, nullable=False)
     description = Column(String, nullable=False)
     price = Column(Numeric(10, 2), nullable=False)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
-    updated_at = Column(
-        DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
+    createdAt = Column("created_at", DateTime, nullable=False, server_default=func.now())
+    updatedAt = Column(
+        "updated_at", DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
     __table_args__ = (

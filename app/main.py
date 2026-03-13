@@ -2,17 +2,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.router import api_router
-from app.core.config import settings
 from app.core.database import Base, engine
-from app.domain import CartItem, Product  # noqa: F401
+from app.domain.product import Product  # noqa: F401
+from app.domain.cart_item import CartItem  # noqa: F401
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: crear tablas (la DB ya está lista gracias al healthcheck de compose)
     Base.metadata.create_all(bind=engine)
     yield
-    # Shutdown: aquí se pueden liberar recursos si es necesario
-
 
 app = FastAPI(
     title="E-Commerce Platform API",
