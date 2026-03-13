@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.domain import CartItem, Product  # noqa: F401
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,14 +21,3 @@ app = FastAPI(
 )
 
 app.include_router(api_router)
-
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
-
-@app.get("/health")
-def health_check():
-    return {
-        "status": "ok",
-        "environment": settings.ENVIRONMENT,
-    }
