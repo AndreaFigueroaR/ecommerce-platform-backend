@@ -1,2 +1,4 @@
-# ecommerce-platform-backend
-Repositorio con la implementación de un servicio backend REST que cubra la gestión de productos y el carrito de usuarios según los requerimientos de la consgina del 2do TP de la materia Ingeniería de Software 2
+# Trabajo practico individual - Ingeniería de software 2
+## Índice
+## Introducción
+Esta solución consiste en un servicio backend desarrollado como una API REST para una plataforma de eCommerce, encargado de gestionar el catálogo de productos y el ciclo de vida de los carritos de compras de los usuarios. La arquitectura se basa en principios de microservicios contenerizados, utilizando una base de datos relacional para la persistencia y asegurando la portabilidad mediante el uso de variables de entorno y Docker. El sistema garantiza respuestas estandarizadas bajo el estándar RFC 7807 y cumple con los requisitos de integración continua y despliegue automatizado.

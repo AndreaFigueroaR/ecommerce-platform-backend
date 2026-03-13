@@ -1,0 +1,31 @@
+services:
+  # Base de Datos
+  db:
+    image: postgres:17.9-bookworm
+    container_name: ecommerce-db
+    ports:
+      - "5432:5432"
+    environment:
+      # Configuración de la DB usando las variables de .env
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+
+  # Backend
+  api:
+    build: .
+    container_name: ecommerce-api
+    ports:
+      - "${PORT}:${PORT}"
+    environment:
+      # Inyectamos todas las variables al backend para que cumpla la consigna
+      - ENVIRONMENT=${ENVIRONMENT}
+      - PORT=${PORT}
+      - HOST=${HOST}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+    depends_on:
+      - db
