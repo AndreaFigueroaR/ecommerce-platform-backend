@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.dtos.product_dto import CreateProductRequest, ProductResponse
+from app.dtos.product_dto import CreateProductRequest, ProductResponse, UpdateProductRequest
 from app.services import product_service
 
 products_router = APIRouter(prefix="/products", tags=["Products"])
