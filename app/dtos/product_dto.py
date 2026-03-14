@@ -1,7 +1,12 @@
 from typing import Annotated
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, PlainSerializer
+
+Price = Annotated[
+    Decimal,
+    PlainSerializer(lambda v: float(round(v, 2)), return_type=float),
+]
 
 
 class CreateProductRequest(BaseModel):
@@ -22,7 +27,7 @@ class ProductResponse(BaseModel):
     seller_id: Annotated[int, Field(alias="sellerId")]
     title: str
     description: str
-    price: Decimal
+    price: Price
     created_at: Annotated[datetime, Field(alias="createdAt")]
     updated_at: Annotated[datetime, Field(alias="updatedAt")]
 
@@ -30,3 +35,4 @@ class ProductResponse(BaseModel):
         from_attributes=True,
         populate_by_name=True,
     )
+
