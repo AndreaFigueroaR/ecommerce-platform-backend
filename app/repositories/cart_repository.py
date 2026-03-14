@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from app.domain.cart_item import CartItem
 
 
-def get_all_for_user(db: Session, user_id: int) -> list[CartItem]:
+def get_items_by_user_id(db: Session, user_id: int) -> list[CartItem]:
     return (
         db.query(CartItem)
         .filter(CartItem.user_id == user_id)

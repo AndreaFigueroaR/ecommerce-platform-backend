@@ -7,7 +7,7 @@ from app.repositories import cart_repository, product_repository
 
 
 def get_cart_for_user(db: Session, user_id: int) -> CartResponse:
-    items = cart_repository.get_all_for_user(db, user_id)
+    items = cart_repository.get_items_by_user_id(db, user_id)
     total_price = sum(item.unit_price for item in items) if items else 0
 
     return CartResponse(
