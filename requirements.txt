@@ -5,5 +5,8 @@ uvicorn==0.34.0
 sqlalchemy==2.0.39
 psycopg2-binary==2.9.10
 
+# Logging
+structlog==25.5.0
+
 # Extra
 pydantic-settings==2.8.1
