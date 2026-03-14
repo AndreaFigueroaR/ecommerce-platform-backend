@@ -47,6 +47,25 @@ def test_add_item_product_not_found_rfc7807(client):
     assert_rfc7807(response, 404)
 
 
+def test_add_item_saves_snapshot_of_product_data(client):
+    product = create_test_product(client, "Silla Gamer", 150.00)
+    client.post("/cart/1/items", json={"productId": product["id"]})
+    update_payload = {
+        "title": "Silla Gamer V2",
+        "description": "Mejorada",
+        "price": 180.00,
+    }
+    client.put(f"/products/{product['id']}", json=update_payload)
+
+    # Verifico que el carrito conserve los valores originales
+    response = client.get("/cart/1")
+    cart_items = response.json()["data"]["items"]
+    cart_item = next(item for item in cart_items if item["productId"] == product["id"])
+
+    assert cart_item["title"] == "Silla Gamer"
+    assert cart_item["unitPrice"] == 150.00
+
+
 # ==========================================
 # TESTS GET /cart/{userId}
 # ==========================================
