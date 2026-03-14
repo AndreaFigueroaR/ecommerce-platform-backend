@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from app.routing.router import api_router
 from app.core.database import Base, engine
 from app.errors.handlers import register_error_handlers
+from app.errors.openapi import custom_openapi
 
 
 @asynccontextmanager
@@ -19,4 +20,5 @@ app = FastAPI(
 )
 
 register_error_handlers(app)
+custom_openapi(app)
 app.include_router(api_router)
