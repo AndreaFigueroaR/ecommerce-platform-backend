@@ -8,6 +8,7 @@ def setup_logging():
     """Configura structlog para emitir logs estructurados en JSON."""
     structlog.configure(
         processors=[
+            structlog.contextvars.merge_contextvars,
             structlog.stdlib.add_log_level,
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.dict_tracebacks,
