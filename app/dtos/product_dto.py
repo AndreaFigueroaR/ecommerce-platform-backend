@@ -27,7 +27,7 @@ class ProductResponse(BaseModel):
     seller_id: Annotated[int, Field(alias="sellerId")]
     title: str
     description: str
-    price: Price
+    price: Price = 0.01
     created_at: Annotated[datetime, Field(alias="createdAt")]
     updated_at: Annotated[datetime, Field(alias="updatedAt")]
 
@@ -35,3 +35,11 @@ class ProductResponse(BaseModel):
         from_attributes=True,
         populate_by_name=True,
     )
+
+
+class ProductDataResponse(BaseModel):
+    data: ProductResponse
+
+
+class ProductListResponse(BaseModel):
+    data: list[ProductResponse]

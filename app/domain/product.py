@@ -17,7 +17,7 @@ class Product(Base):
     seller_id = Column("seller_id", Integer, nullable=False)
     title = Column(String, nullable=False)
     description = Column(String, nullable=False)
-    price = Column(Numeric(10, 2), nullable=False)
+    price = Column(Numeric(10, 2), nullable=False, default=0.01)
     created_at = Column(
         "created_at", DateTime, nullable=False, server_default=func.now()
     )
