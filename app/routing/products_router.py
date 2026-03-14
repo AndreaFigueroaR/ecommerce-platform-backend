@@ -24,3 +24,17 @@ def get_product(id: int, db: Session = Depends(get_db)):
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
     return {"data": ProductResponse.model_validate(product)}
+
+@products_router.put("/{id}")
+def update_product(id: int, body: UpdateProductRequest, db: Session = Depends(get_db)):
+    product = product_service.update_product(db, id, body)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"data": ProductResponse.model_validate(product)}
+
+@products_router.delete("/{id}", status_code=204, response_class=Response)
+def delete_product(id: int, db: Session = Depends(get_db)):
+    deleted = product_service.delete_product(db, id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Product not found")
+
