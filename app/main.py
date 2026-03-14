@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-from app.routing.router import api_router
+from app.controllers.router import api_router
 from app.core.database import Base, engine
 from app.errors.handlers import register_error_handlers
 from app.errors.openapi import custom_openapi
