@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.routing.products_router import products_router
+from app.controllers.product_controller import products_router
 from app.core.config import settings
 
 api_router = APIRouter()
