@@ -25,7 +25,9 @@ def get_product_by_id(db: Session, product_id: int) -> Product | None:
     return db.query(Product).filter(Product.id == product_id).first()
 
 
-def update_product(db: Session, product_id: int, data: UpdateProductRequest) -> Product | None:
+def update_product(
+    db: Session, product_id: int, data: UpdateProductRequest
+) -> Product | None:
     product = get_product_by_id(db, product_id)
     if product is None:
         return None

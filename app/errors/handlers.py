@@ -5,7 +5,9 @@ from fastapi.responses import JSONResponse
 RFC7807_CONTENT_TYPE = "application/problem+json"
 
 
-def problem_response(status: int, title: str, detail: str, instance: str) -> JSONResponse:
+def problem_response(
+    status: int, title: str, detail: str, instance: str
+) -> JSONResponse:
     """Construye una respuesta JSON compatible con RFC 7807."""
     return JSONResponse(
         status_code=status,
@@ -24,7 +26,9 @@ def register_error_handlers(app: FastAPI):
     """Registra los exception handlers y middleware de errores RFC 7807 en la app."""
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ):
         return problem_response(
             status=400,
             title="Bad Request",

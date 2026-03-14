@@ -9,6 +9,7 @@ from sqlalchemy import (
 from sqlalchemy.sql import func
 from app.core.database import Base
 
+
 class Product(Base):
     __tablename__ = "products"
 
@@ -17,14 +18,18 @@ class Product(Base):
     title = Column(String, nullable=False)
     description = Column(String, nullable=False)
     price = Column(Numeric(10, 2), nullable=False)
-    created_at = Column("created_at", DateTime, nullable=False, server_default=func.now())
+    created_at = Column(
+        "created_at", DateTime, nullable=False, server_default=func.now()
+    )
     updated_at = Column(
-        "updated_at", DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
+        "updated_at",
+        DateTime,
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
-    __table_args__ = (
-        CheckConstraint("price >= 0.01", name="ck_products_price_min"),
-    )
+    __table_args__ = (CheckConstraint("price >= 0.01", name="ck_products_price_min"),)
 
     def __repr__(self):
         return f"<Product(id={self.id}, title='{self.title}', price={self.price})>"

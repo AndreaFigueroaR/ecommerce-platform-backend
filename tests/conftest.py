@@ -15,6 +15,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_
 def setup_database():
     """Crea las tablas al inicio de la sesión de tests y las elimina al final."""
     from app.core import database
+
     database.engine = test_engine
 
     Base.metadata.create_all(bind=test_engine)

@@ -9,12 +9,15 @@ from sqlalchemy import (
 from sqlalchemy.sql import func
 from app.core.database import Base
 
+
 class CartItem(Base):
     __tablename__ = "cart_items"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column("user_id", Integer, nullable=False)
-    product_id = Column("product_id", Integer, ForeignKey("products.id"), nullable=False)
+    product_id = Column(
+        "product_id", Integer, ForeignKey("products.id"), nullable=False
+    )
     title = Column(String, nullable=False)
     unit_price = Column("unit_price", Numeric(10, 2), nullable=False)
     added_at = Column("added_at", DateTime, nullable=False, server_default=func.now())
