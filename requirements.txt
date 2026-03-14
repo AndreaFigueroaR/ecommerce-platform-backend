@@ -1,5 +1,9 @@
 fastapi==0.115.12
 uvicorn==0.34.0
+
+# Database
 sqlalchemy==2.0.39
 psycopg2-binary==2.9.10
+
+# Extra
 pydantic-settings==2.8.1

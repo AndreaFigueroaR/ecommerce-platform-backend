@@ -1,0 +1,32 @@
+from typing import Annotated
+from datetime import datetime
+from decimal import Decimal
+from pydantic import BaseModel, Field, ConfigDict
+
+
+class CreateProductRequest(BaseModel):
+    seller_id: Annotated[int, Field(alias="sellerId")]
+    title: str
+    description: str
+    price: Annotated[Decimal, Field(ge=0.01)]
+
+
+class UpdateProductRequest(BaseModel):
+    title: str
+    description: str
+    price: Annotated[Decimal, Field(ge=0.01)]
+
+
+class ProductResponse(BaseModel):
+    id: int
+    seller_id: Annotated[int, Field(alias="sellerId")]
+    title: str
+    description: str
+    price: Decimal
+    created_at: Annotated[datetime, Field(alias="createdAt")]
+    updated_at: Annotated[datetime, Field(alias="updatedAt")]
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        populate_by_name=True,
+    )
