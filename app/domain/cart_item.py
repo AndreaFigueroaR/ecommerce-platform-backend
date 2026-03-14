@@ -16,7 +16,10 @@ class CartItem(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column("user_id", Integer, nullable=False)
     product_id = Column(
-        "product_id", Integer, ForeignKey("products.id"), nullable=False
+        "product_id",
+        Integer,
+        ForeignKey("products.id", ondelete="CASCADE"),
+        nullable=False,
     )
     title = Column(String, nullable=False)
     unit_price = Column("unit_price", Numeric(10, 2), nullable=False)

@@ -169,3 +169,33 @@ def test_delete_product_success(client):
 def test_delete_product_not_found_rfc7807(client):
     response = client.delete("/products/9999")
     assert_rfc7807(response, 404)
+
+
+def test_delete_product_cascades_to_cart_items(client):
+    # Crear producto original
+    create_resp = client.post(
+        "/products",
+        json={
+            "sellerId": 1,
+            "title": "Cascading Product",
+            "description": "Desc",
+            "price": 10.00,
+        },
+    )
+    product_id = create_resp.json()["data"]["id"]
+
+    # Agregarlo al carrito
+    client.post("/cart/1/items", json={"productId": product_id})
+    client.post("/cart/2/items", json={"productId": product_id})
+
+    # Verificar que los carritos tienen el ítem
+    assert len(client.get("/cart/1").json()["data"]["items"]) == 1
+    assert len(client.get("/cart/2").json()["data"]["items"]) == 1
+
+    # Eliminar el producto
+    del_resp = client.delete(f"/products/{product_id}")
+    assert del_resp.status_code == 204
+
+    # Verificar que se eliminaron en cascada de los carritos
+    assert len(client.get("/cart/1").json()["data"]["items"]) == 0
+    assert len(client.get("/cart/2").json()["data"]["items"]) == 0
