@@ -58,32 +58,28 @@ El proyecto incluye un pipeline automatizado mediante GitHub Actions (`.github/w
 3. **Ejecución y Limpieza:** Se ejecuta `pytest` inyectando la variable `ENVIRONMENT=testing`. Gracias al fixture configurado en `tests/conftest.py`, las tablas se truncan automáticamente entre cada test, garantizando que no haya estado residual y evitando falsos positivos.
 
 ### Adaptación para producción
-El pipeline actual está optimizado para Integración Continua (CI). Para evolucionarlo hacia un entorno de Despliegue Continuo (CD) y producción real, se implementarían las siguientes mejoras arquitectónicas:
+Para llevar este proyecto a un entorno productivo real, el enfoque cambiaría de una ejecución local (Docker Compose) a una arquitectura en la nube (*Cloud-Native*). Los elementos clave para adaptar el pipeline y la infraestructura serían:
 
-| Capa | Estado Actual (CI) | Arquitectura Target (Producción) |
-|---|---|---|
-| **Base de Datos** | Contenedor efímero en GitHub Actions. | Cluster gestionado con alta disponibilidad (ej. AWS RDS, Google Cloud SQL). |
-| **Seguridad de Secretos** | Variables hardcodeadas en `.env.test`. | Gestor de secretos dinámico (ej. GitHub Secrets, AWS Secrets Manager, HashiCorp Vault). |
-| **Despliegue (Deploy)** | No implementado. | Job condicional (`if: github.ref == 'refs/heads/main'`) para desplegar en un orquestador (Kubernetes / ECS). |
-| **Artefactos** | Imagen construida solo localmente. | Construcción, etiquetado semántico (SemVer) y push a un Container Registry (ECR, GHCR). |
-| **Migraciones de DB** | `Base.metadata.create_all` al iniciar Uvicorn. | Ejecución automatizada de scripts de migración versionados utilizando **Alembic**. |
-| **Análisis de Seguridad**| No implementado. | Incorporación de herramientas SAST (ej. Bandit, SonarQube) para detectar vulnerabilidades en el código antes del despliegue. |
-
----
+* **Base de Datos Gestionada:** En lugar de usar un contenedor Docker efímero para la base de datos, se utilizaría un servicio en la nube (como Amazon RDS o Cloud SQL). Esto garantiza alta disponibilidad, copias de seguridad automáticas y asegura que los datos no se pierdan si el servidor de la aplicación se reinicia.
+* **Gestión Segura de Secretos:** En producción no se utilizan archivos `.env` con contraseñas escritas en texto plano. Se emplearían herramientas como GitHub Secrets o AWS Parameter Store para inyectar las credenciales de la base de datos de forma encriptada directamente en la aplicación al momento de ejecutarse.
+* **Publicación de la Imagen Docker (CD):** El flujo actual de GitHub Actions se ampliaría. Después de pasar los tests de forma exitosa, el pipeline tendría que empaquetar la aplicación en una imagen Docker y la subiría a un repositorio en la nube (como Elastic Container Registry o Docker Hub), dejándola lista para ser desplegada en el servidor productivo.
+<!-- * **Migraciones de Base de Datos:** Actualmente, la aplicación crea las tablas desde cero al arrancar usando SQLAlchemy. En un entorno real, modificar la estructura de una tabla (ej. agregar una nueva columna) requiere cuidado para no borrar los datos existentes. Por ello, se debe integrar una herramienta como **Alembic**, que aplica actualizaciones incrementales y seguras al esquema de la base de datos como un paso previo al despliegue. -->
 
 ## Mejoras a la solución
-Pensando en la escalabilidad y robustez del backend bajo carga real, la solución actual podría expandirse con las siguientes tácticas de arquitectura y optimización:
+Para convertir esta API en un producto listo para salir al mercado, la solución base debería robustecerse en los siguientes ejes:
 
-1. **Monitoreo en base a logs**
-2. **Paginación y Filtrado a nivel de Base de Datos:** Actualmente los endpoints asumen volúmenes de datos manejables. Implementar paginación (mediante *offset/limit* o *cursores*) y optimización de índices en consultas complejas es vital para un catálogo extenso.
-3. **Idempotencia Transaccional:** Aunque la limpieza del carrito ya es idempotente (devuelve siempre 204), extender el uso de *Idempotency Keys* en las operaciones de creación (POST) aseguraría que fallos de red no generen cobros duplicados o carritos inconsistentes.
+- **Observabilidad y Monitoreo:** Extender los logs estructurados hacia las reglas de negocio e integrarlos con una plataforma externa de monitoreo como Datadog.
 
----
+- **Autenticación y Autorización:** Actualmente, los endpoints asumen un userId provisto libremente. La mejora crítica sería implementar un sistema de identidad, como por ejemplo JWT, para garantizar que un usuario solo pueda leer y modificar su propio carrito.
+
+- **Idempotencia Transaccional:** Al tratarse de un eCommerce, operaciones como el checkout o la reserva de stock requieren garantizar que un fallo de red no resulte en cobros o acciones duplicadas. Extender el uso de Idempotency Keys en las peticiones POST solucionaría este riesgo.
+
+- **Paginación del Catálogo:** El endpoint de lectura de productos asume actualmente un volumen de datos manejable. Para un catálogo real, es imperativo implementar paginación (mediante offset/limit) para no saturar la memoria del servidor ni la base de datos.
 
 ## Adicionales
 
 ### Desafíos opcionales implementados
-Se completaron de forma exitosa los siguientes requerimientos adicionales de la consigna:
+Se completaron de forma exitosa los requerimientos adicionales de la consigna:
 1. Implementación de [middleware global y handlers para manejo centralizado de errores](app/errors/handlers.py).
 2. [Propuesta analítica de Mejoras a la solución](#mejoras-a-la-solución).
 3. Uso de [docker compose](compose.yaml) para orquestar la red, la base de datos y el servicio backend.
