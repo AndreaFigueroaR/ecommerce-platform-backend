@@ -5,13 +5,12 @@
 - [Mayor desafío en el proyecto](#mayor-desafío-en-el-proyecto)
 - [Pre-requisitos para levantar el entorno de desarrollo](#pre-requisitos-para-levantar-el-entorno-de-desarrollo)
 - [Comandos para levantar servicios en entorno de desarrollo](#comandos-para-levantar-servicios-en-entorno-de-desarrollo)
-- [Ejecución de tests](#ejecución-de-tests)
 - [Integración Continua (CI)](#integración-continua-ci)
 - [Mejoras a la solución](#mejoras-a-la-solución)
 - [Adicionales](#adicionales)
   - [Desafíos opcionales implementados](#desafíos-opcionales-implementados)
   - [Manejo de Errores](#manejo-de-errores)
-
+  - [Ejecución de tests](#ejecución-de-tests)
 ---
 
 ## Introducción
@@ -40,14 +39,6 @@ docker build -t ecommerce-platform-backend .
 Ejecute el siguiente comando para levantar la base de datos y la API en segundo plano:
 ```bash
 docker compose -f compose.yaml --env-file .env.example up -d --remove-orphans
-```
-
-## Ejecución de tests
-La suite de pruebas (implementada con [pytest](https://docs.pytest.org/en/stable/)) se encuentra completamente dockerizada mediante [`compose.test.yml`](compose.test.yml). 
-
-Con un solo comando se levanta una base de datos efímera aislada, se instalan las dependencias de testing y se ejecutan las pruebas:
-```bash
-docker compose -f compose.test.yml --env-file .env.test up --build --abort-on-container-exit --remove-orphans
 ```
 
 ## Integración Continua (CI)
@@ -95,3 +86,11 @@ La implementación intercepta errores en tres niveles, asegurando que ninguna ex
 | **Validación de Datos** | `@app.exception_handler(RequestValidationError)` | JSON malformado, tipos de datos incorrectos, validaciones de Pydantic (ej: `price < 0.01`). | `400 Bad Request` |
 | **Reglas de Negocio** | `@app.exception_handler(HTTPException)` | Errores lanzados explícitamente en los Services o Routers (ej: intentar borrar un producto inexistente). | *Variable (ej. 404)* |
 | **Errores Internos** | `@app.middleware("http")` | Cualquier excepción o fallo de infraestructura no controlado explícitamente (ej. caída de la DB). | `500 Internal Server Error` |
+
+### Ejecución de tests
+La suite de pruebas (implementada con [pytest](https://docs.pytest.org/en/stable/)) se encuentra completamente dockerizada mediante [`compose.test.yml`](compose.test.yml). 
+
+Con un solo comando se levanta una base de datos efímera aislada, se instalan las dependencias de testing y se ejecutan las pruebas:
+```bash
+docker compose -f compose.test.yml --env-file .env.test up --build --abort-on-container-exit --remove-orphans
+```
