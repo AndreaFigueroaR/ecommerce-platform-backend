@@ -5,7 +5,7 @@ from app.domain.product import Product
 
 def create(db: Session, product: Product) -> Product:
     db.add(product)
-    db.commit()
+    db.flush()
     db.refresh(product)
     return product
 
@@ -23,11 +23,10 @@ def get_by_id_for_update(db: Session, product_id: int) -> Product | None:
 
 
 def update(db: Session, product: Product) -> Product:
-    db.commit()
+    db.flush()
     db.refresh(product)
     return product
 
 
 def delete(db: Session, product: Product) -> None:
     db.delete(product)
-    db.commit()

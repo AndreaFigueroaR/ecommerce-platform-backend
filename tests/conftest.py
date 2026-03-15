@@ -43,7 +43,12 @@ def client(db_session):
     from app.main import app
 
     def override_get_db():
-        yield db_session
+        try:
+            yield db_session
+            db_session.commit()
+        except Exception as e:
+            db_session.rollback()
+            raise e
 
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:

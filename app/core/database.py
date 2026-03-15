@@ -15,9 +15,13 @@ class Base(DeclarativeBase):
 
 
 def get_db():
-    """Generador de sesiones de base de datos para inyección de dependencias."""
+    """Generador de sesión de base de datos. Se encarga de abrir, confirmar (o hacer rollback en caso de errores) y cerrar la sesión."""
     db = SessionLocal()
     try:
         yield db
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
     finally:
         db.close()

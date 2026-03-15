@@ -13,7 +13,7 @@ def get_items_by_user_id(db: Session, user_id: int) -> list[CartItem]:
 
 def add_item(db: Session, item: CartItem) -> CartItem:
     db.add(item)
-    db.commit()
+    db.flush()
     db.refresh(item)
     return item
 
@@ -30,9 +30,7 @@ def get_item_by_id_and_user(
 
 def delete_item(db: Session, item: CartItem) -> None:
     db.delete(item)
-    db.commit()
 
 
 def delete_all_for_user(db: Session, user_id: int) -> None:
     db.query(CartItem).filter(CartItem.user_id == user_id).delete()
-    db.commit()
