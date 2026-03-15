@@ -18,6 +18,10 @@ def get_by_id(db: Session, product_id: int) -> Product | None:
     return db.query(Product).filter(Product.id == product_id).first()
 
 
+def get_by_id_for_update(db: Session, product_id: int) -> Product | None:
+    return db.query(Product).filter(Product.id == product_id).with_for_update().first()
+
+
 def update(db: Session, product: Product) -> Product:
     db.commit()
     db.refresh(product)

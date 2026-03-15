@@ -26,7 +26,7 @@ def get_product_by_id(db: Session, product_id: int) -> Product | None:
 def update_product(
     db: Session, product_id: int, data: UpdateProductRequest
 ) -> Product | None:
-    product = product_repository.get_by_id(db, product_id)
+    product = product_repository.get_by_id_for_update(db, product_id)
     if product is None:
         return None
     product.title = data.title
@@ -36,7 +36,7 @@ def update_product(
 
 
 def delete_product(db: Session, product_id: int) -> bool:
-    product = product_repository.get_by_id(db, product_id)
+    product = product_repository.get_by_id_for_update(db, product_id)
     if product is None:
         return False
     product_repository.delete(db, product)
