@@ -1,0 +1,33 @@
+services:
+  # Base de Datos Efímera de Testing
+  db_test:
+    image: postgres:17.9-bookworm
+    container_name: ecommerce-db-test
+    environment:
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}" ]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  # Ejecutor de Tests
+  api-test:
+    build: .
+    container_name: ecommerce-api-test
+    environment:
+      - ENVIRONMENT=testing
+      - DATABASE_HOST=db_test
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+    volumes:
+      - .:/app
+    depends_on:
+      db_test:
+        condition: service_healthy
+    # Instalamos las dependencias de testing y ejecutamos pytest
+    command: [ "sh", "-c", "pip install --no-cache-dir -r requirements-test.txt && pytest --tb=short -v" ]
