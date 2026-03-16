@@ -1,9 +1,9 @@
-# Función auxiliar para validar la especificación RFC 7807 (reutilizada)
 def assert_rfc7807(response, expected_status):
     assert response.status_code == expected_status
     assert response.headers["content-type"] == "application/problem+json"
     error_data = response.json()
     assert "type" in error_data
+    assert error_data["type"] == "about:blank"
     assert "title" in error_data
     assert "status" in error_data
     assert "detail" in error_data
@@ -35,11 +35,16 @@ def test_add_item_to_cart_success(client):
 
     assert response.status_code == 201
     data = response.json()["data"]
+    assert "id" in data
     assert data["productId"] == product["id"]
     assert data["title"] == "Teclado"
     assert data["unitPrice"] == 45.99
     assert "addedAt" in data
-    assert "id" in data
+
+
+def test_add_item_to_cart_missing_product_id(client):
+    response = client.post("/cart/1/items", json={})
+    assert_rfc7807(response, 400)
 
 
 def test_add_item_product_not_found_rfc7807(client):

@@ -4,6 +4,7 @@ def assert_rfc7807(response, expected_status):
 
     error_data = response.json()
     assert "type" in error_data
+    assert error_data["type"] == "about:blank"
     assert "title" in error_data
     assert "status" in error_data
     assert "detail" in error_data
@@ -22,10 +23,11 @@ def test_create_product_success(client):
 
     assert response.status_code == 201
     data = response.json()["data"]
-    assert data["title"] == payload["title"]
-    assert data["sellerId"] == payload["sellerId"]
-    assert data["price"] == payload["price"]
     assert "id" in data
+    assert data["sellerId"] == payload["sellerId"]
+    assert data["title"] == payload["title"]
+    assert data["description"] == payload["description"]
+    assert data["price"] == payload["price"]
     assert "createdAt" in data
     assert "updatedAt" in data
 

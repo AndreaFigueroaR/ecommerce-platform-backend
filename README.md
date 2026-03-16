@@ -38,7 +38,12 @@ docker build -t ecommerce-platform-backend .
 ### 2. Levantar la infraestructura
 Ejecute el siguiente comando para levantar la base de datos y la API en segundo plano:
 ```bash
-docker compose -f compose.yaml --env-file .env.example up -d --remove-orphans
+docker compose -f compose.yaml --env-file .env.example up -d
+```
+### 3. Apagar la infraestructura
+Ejecute el siguiente comando para apagar la base de datos y la API:
+```bash
+docker compose -f compose.yaml --env-file .env.example down -v
 ```
 
 ## Integración Continua (CI)
@@ -92,5 +97,9 @@ La suite de pruebas (implementada con [pytest](https://docs.pytest.org/en/stable
 
 Con un solo comando se levanta una base de datos efímera aislada, se instalan las dependencias de testing y se ejecutan las pruebas:
 ```bash
-docker compose -f compose.test.yml --env-file .env.test up --build --abort-on-container-exit --remove-orphans
+docker compose -f compose.test.yml --env-file .env.test up --build --abort-on-container-exit
+```
+Para eliminar los containers usar el comando:
+```bash
+docker compose -f compose.test.yml --env-file .env.test down -v
 ```
