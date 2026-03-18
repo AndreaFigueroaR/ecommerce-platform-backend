@@ -4,14 +4,13 @@ services:
     image: postgres:17.9-bookworm
     container_name: ecommerce-db
     ports:
-      # puerto host : puerto contenedor para que programas externos en mi entorno de desarrollo (Ej DBEABER) puedan conectarse a la base de datos
-      # OJO: compose solo es usado en desarrollo por eso está bien. En un entorno de producción no se debe exponer el puerto de la base de datos
       - "${DATABASE_PORT}:5432"
     environment:
-      # Configuración de la DB usando las variables de .env
       - POSTGRES_DB=${DATABASE_NAME}
       - POSTGRES_USER=${DATABASE_USER}
       - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}" ]
       interval: 2s
@@ -25,7 +24,6 @@ services:
     ports:
       - "${PORT}:${PORT}"
     environment:
-      # Inyectamos todas las variables al backend para que cumpla la consigna
       - ENVIRONMENT=${ENVIRONMENT}
       - PORT=${PORT}
       - HOST=${HOST}
@@ -37,3 +35,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  db_data:
