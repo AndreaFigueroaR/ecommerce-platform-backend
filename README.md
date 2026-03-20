@@ -95,6 +95,7 @@ La implementación intercepta errores en tres niveles, asegurando que ninguna ex
 ### Ejecución de tests
 La suite de pruebas (implementada con [pytest](https://docs.pytest.org/en/stable/)) se encuentra completamente dockerizada mediante [`compose.test.yml`](compose.test.yml). 
 
+#### Con Docker (Recomendado)
 Con un solo comando se levanta una base de datos efímera aislada, se instalan las dependencias de testing y se ejecutan las pruebas:
 ```bash
 docker compose -f compose.test.yml --env-file .env.test up --build --abort-on-container-exit
@@ -103,3 +104,37 @@ Para eliminar los containers usar el comando:
 ```bash
 docker compose -f compose.test.yml --env-file .env.test down -v
 ```
+
+#### Localmente (Manual)
+Si se prefiere ejecutar los tests sin Docker, se deben seguir los siguientes pasos:
+
+1. **Crear y activar el entorno virtual:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate  # En Linux/macOS
+   # .venv\Scripts\activate  # En Windows
+   ```
+
+2. **Instalar dependencias:**
+   Asegúrate de instalar tanto las dependencias base como las de testing:
+   ```bash
+   pip install -r requirements-test.txt
+   ```
+
+3. **Levantar la Base de Datos de Test:**
+   Los tests locales necesitan una instancia de PostgreSQL. Ejecuta el siguiente comando para levantar únicamente la base de datos de pruebas en segundo plano:
+   ```bash
+   docker compose -f compose.test.yml --env-file .env.test up -d db_test
+   ```
+
+4. **Ejecutar Pytest:**
+   ```bash
+   pytest
+   ```
+   *Nota: Gracias a la configuración en `tests/conftest.py`, Pytest cargará automáticamente las variables de `.env.test` si el archivo existe.*
+
+5. **Limpieza:**
+   Para detener y eliminar la base de datos de pruebas después de los tests:
+   ```bash
+   docker compose -f compose.test.yml --env-file .env.test down
+   ```
