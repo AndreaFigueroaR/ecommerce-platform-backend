@@ -5,37 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: ecommerce_test
-          POSTGRES_USER: admin
-          POSTGRES_PASSWORD: test_password
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U admin -d ecommerce_test"
-          --health-interval 2s
-          --health-timeout 5s
-          --health-retries 10
-
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Instalar dependencias
-        run: pip install -r requirements-test.txt
-
       - name: Ejecutar tests
-        run: pytest --tb=short -v
+        run: docker compose --env-file .env.test -f compose.test.yml up --build --abort-on-container-exit
+      - name: Limpiar
+        run: docker compose --env-file .env.test -f compose.test.yml down
