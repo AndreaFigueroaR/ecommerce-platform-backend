@@ -6,8 +6,8 @@ def assert_rfc7807(response, expected_status):
     assert error_data["status"] == expected_status
 
 
-def test_sql_injection_in_product_title(client):
-    # Payload intentando cerrar un string e inyectar una condición o comentario
+def test_should_sanitize_sql_injection_in_product_title(client):
+    # Attempt to close a string and inject a condition or comment
     payload = {
         "sellerId": 1,
         "title": "Product' OR '1'='1",
@@ -16,14 +16,14 @@ def test_sql_injection_in_product_title(client):
     }
     response = client.post("/products", json=payload)
 
-    # Debería crearse exitosamente como un string literal
+    # Should be created successfully as a literal string
     assert response.status_code == 201
     data = response.json()["data"]
     assert data["title"] == "Product' OR '1'='1"
 
 
-def test_sql_injection_in_product_description(client):
-    # Payload intentando inyectar un comando DROP TABLE (poco probable que funcione con ORM pero vale la pena probar)
+def test_should_handle_sql_injection_attempt_in_product_description(client):
+    # Attempt to inject a DROP TABLE command (unlikely to work with ORM, but worth testing)
     payload = {
         "sellerId": 1,
         "title": "Dangerous Product",
@@ -40,14 +40,14 @@ def test_sql_injection_in_product_description(client):
     assert list_response.status_code == 200
 
 
-def test_sql_injection_in_product_id_path(client):
-    # Payload intentando inyectar en la ruta de la URL
+def test_should_reject_sql_injection_in_product_id_path(client):
+    # Attempt to inject in the URL path
     response = client.get("/products/1 OR 1=1")
     assert response.status_code == 400
     assert_rfc7807(response, 400)
 
 
-def test_sql_injection_in_update_product(client):
+def test_should_sanitize_sql_injection_in_update_product_payload(client):
     # Create a product first
     create_resp = client.post(
         "/products",
@@ -69,26 +69,26 @@ def test_sql_injection_in_update_product(client):
     assert data["id"] == product_id
 
 
-def test_sql_injection_in_cart_user_id(client):
-    # userId es un parámetro de ruta, debería ser validado como int
+def test_should_reject_sql_injection_in_cart_user_id_path(client):
+    # userId is a path parameter, should be validated as int
     response = client.get("/cart/1 OR 1=1")
 
     assert response.status_code == 400
     assert_rfc7807(response, 400)
 
 
-def test_sql_injection_in_cart_add_item(client):
-    # productId es un parámetro de cuerpo
+def test_should_reject_sql_injection_in_cart_add_item_payload(client):
+    # productId is a body parameter
     payload = {"productId": "1; DROP TABLE products"}
     response = client.post("/cart/1/items", json=payload)
 
-    # Pydantic debería atrapar el string en lugar del int
+    # Pydantic should catch the string instead of the int
     assert response.status_code == 400
     assert_rfc7807(response, 400)
 
 
-def test_sql_injection_time_based(client):
-    # Intento de ataque a ciegas, si fuera vulnerable esta solicitud tomaría como 5 segundos
+def test_should_not_be_vulnerable_to_time_based_sql_injection(client):
+    # Blind injection attempt; if vulnerable, this request would take about 5 seconds
     import time
 
     start_time = time.time()

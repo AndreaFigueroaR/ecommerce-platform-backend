@@ -11,13 +11,12 @@ def get_json_log(captured):
         pytest.fail(f"El log capturado no es un JSON válido: {last_log_line}")
 
 
-def test_logging_middleware_outputs_structured_json(client, capsys):
+def test_logging_middleware_should_output_structured_json(client, capsys):
     response = client.get("/cart/1")
     assert response.status_code == 200
 
-    captured = (
-        capsys.readouterr()
-    )  # Capturamos todo lo que la aplicación imprimió en la terminal
+    # Capture everything the application printed to the terminal
+    captured = capsys.readouterr()
     log_data = get_json_log(captured)
 
     assert log_data["method"] == "GET"

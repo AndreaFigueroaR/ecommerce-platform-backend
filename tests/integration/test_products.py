@@ -12,11 +12,11 @@ def assert_rfc7807(response, expected_status):
     assert error_data["status"] == expected_status
 
 
-def test_create_product_success(client):
+def test_should_successfully_create_product(client):
     payload = {
         "sellerId": 1,
-        "title": "Teclado Mecánico",
-        "description": "Switches red",
+        "title": "Mechanical Keyboard",
+        "description": "Red switches",
         "price": 45.99,
     }
     response = client.post("/products", json=payload)
@@ -32,17 +32,17 @@ def test_create_product_success(client):
     assert "updatedAt" in data
 
 
-def test_create_product_bad_request_rfc7807(client):
-    payload = {"sellerId": 1, "description": "Switches red", "price": -5.00}
+def test_should_return_400_when_creating_product_with_invalid_data(client):
+    payload = {"sellerId": 1, "description": "Red switches", "price": -5.00}
     response = client.post("/products", json=payload)
 
     assert_rfc7807(response, 400)
 
 
-def test_create_product_validation_error_returns_400_not_422(client):
+def test_should_return_400_instead_of_422_on_pydantic_validation_error(client):
     invalid_payload = {
         "sellerId": 1,
-        "description": "Descripción sin título",
+        "description": "Description without title",
         "price": 0.001,
     }
 
@@ -50,10 +50,9 @@ def test_create_product_validation_error_returns_400_not_422(client):
 
     assert (
         response.status_code != 422
-    ), "El servidor devolvió 422. El exception_handler no está funcionando."
+    ), "Server returned 422. The exception_handler is not working correctly."
 
     assert response.status_code == 400
-
     assert response.headers["content-type"] == "application/problem+json"
 
     error_data = response.json()
@@ -64,14 +63,14 @@ def test_create_product_validation_error_returns_400_not_422(client):
     assert error_data["instance"] == "/products"
 
 
-def test_get_all_products_empty(client):
+def test_should_return_empty_list_when_no_products_exist(client):
     response = client.get("/products")
 
     assert response.status_code == 200
     assert response.json()["data"] == []
 
 
-def test_get_all_products_populated(client):
+def test_should_return_all_products_when_populated(client):
     client.post(
         "/products",
         json={"sellerId": 1, "title": "Prod 1", "description": "Desc", "price": 10},
@@ -88,7 +87,7 @@ def test_get_all_products_populated(client):
     assert len(data) == 2
 
 
-def test_get_product_by_id_success(client):
+def test_should_successfully_get_product_by_id(client):
     create_resp = client.post(
         "/products",
         json={
@@ -108,12 +107,12 @@ def test_get_product_by_id_success(client):
     assert data["title"] == "Mouse"
 
 
-def test_get_product_by_id_not_found_rfc7807(client):
+def test_should_return_404_when_getting_non_existent_product(client):
     response = client.get("/products/9999")
     assert_rfc7807(response, 404)
 
 
-def test_update_product_success(client):
+def test_should_successfully_update_product(client):
     create_resp = client.post(
         "/products",
         json={
@@ -135,13 +134,13 @@ def test_update_product_success(client):
     assert data["id"] == product_id
 
 
-def test_update_product_not_found_rfc7807(client):
+def test_should_return_404_when_updating_non_existent_product(client):
     update_payload = {"title": "A", "description": "B", "price": 10}
     response = client.put("/products/9999", json=update_payload)
     assert_rfc7807(response, 404)
 
 
-def test_update_product_bad_request_rfc7807(client):
+def test_should_return_400_when_updating_product_with_invalid_data(client):
     create_resp = client.post(
         "/products",
         json={"sellerId": 1, "title": "Cable", "description": "USB", "price": 5.00},
@@ -154,7 +153,7 @@ def test_update_product_bad_request_rfc7807(client):
     assert_rfc7807(response, 400)
 
 
-def test_delete_product_success(client):
+def test_should_successfully_delete_product(client):
     create_resp = client.post(
         "/products",
         json={"sellerId": 1, "title": "Webcam", "description": "720p", "price": 30.00},
@@ -168,13 +167,13 @@ def test_delete_product_success(client):
     assert_rfc7807(get_resp, 404)
 
 
-def test_delete_product_not_found_rfc7807(client):
+def test_should_return_404_when_deleting_non_existent_product(client):
     response = client.delete("/products/9999")
     assert_rfc7807(response, 404)
 
 
-def test_delete_product_cascades_to_cart_items(client):
-    # Crear producto original
+def test_should_cascade_delete_product_to_cart_items(client):
+    # Create original product
     create_resp = client.post(
         "/products",
         json={
@@ -186,18 +185,18 @@ def test_delete_product_cascades_to_cart_items(client):
     )
     product_id = create_resp.json()["data"]["id"]
 
-    # Agregarlo al carrito
+    # Add it to carts
     client.post("/cart/1/items", json={"productId": product_id})
     client.post("/cart/2/items", json={"productId": product_id})
 
-    # Verificar que los carritos tienen el ítem
+    # Verify that both carts have the item
     assert len(client.get("/cart/1").json()["data"]["items"]) == 1
     assert len(client.get("/cart/2").json()["data"]["items"]) == 1
 
-    # Eliminar el producto
+    # Delete the product
     del_resp = client.delete(f"/products/{product_id}")
     assert del_resp.status_code == 204
 
-    # Verificar que se eliminaron en cascada de los carritos
+    # Verify that the item was cascaded and removed from carts
     assert len(client.get("/cart/1").json()["data"]["items"]) == 0
     assert len(client.get("/cart/2").json()["data"]["items"]) == 0

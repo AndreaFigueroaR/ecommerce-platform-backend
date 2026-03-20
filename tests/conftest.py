@@ -13,7 +13,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_database():
-    """Crea las tablas al inicio de la sesión de tests y las elimina al final."""
+    """Create tables at the start of the test session and drop them at the end."""
     from app.core import database
 
     database.engine = test_engine
@@ -25,7 +25,7 @@ def setup_database():
 
 @pytest.fixture(scope="function")
 def db_session():
-    """Provee una sesión de DB y vacía todas las tablas al terminar el test."""
+    """Provides a DB session and truncates all tables after the test ends."""
     db = TestingSessionLocal()
     try:
         yield db
@@ -39,7 +39,7 @@ def db_session():
 
 @pytest.fixture(scope="function")
 def client(db_session):
-    """TestClient de FastAPI que usa la sesión de DB de test."""
+    """FastAPI TestClient that uses the test DB session."""
     from app.main import app
 
     def override_get_db():
