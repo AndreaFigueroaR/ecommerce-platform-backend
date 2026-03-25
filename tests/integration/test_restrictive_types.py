@@ -22,3 +22,15 @@ def test_should_return_400_when_creating_product_with_empty_title(client):
     response = client.post("/products", json=payload)
 
     assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_creating_product_with_whitespace_title(client):
+    payload = {
+        "sellerId": 1,
+        "title": "   ",
+        "description": "Any description",
+        "price": 10.00,
+    }
+    response = client.post("/products", json=payload)
+
+    assert_rfc7807(response, 400)
