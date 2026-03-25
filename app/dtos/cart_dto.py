@@ -1,5 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from app.dtos.product_dto import Price
@@ -14,7 +15,7 @@ class CartBaseSchema(BaseModel):
 
 
 class AddCartItemRequest(CartBaseSchema):
-    product_id: int
+    product_id: Annotated[int, Field(strict=True)]
 
 
 class CartItemResponse(CartBaseSchema):

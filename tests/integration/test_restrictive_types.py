@@ -34,3 +34,36 @@ def test_should_return_400_when_creating_product_with_whitespace_title(client):
     response = client.post("/products", json=payload)
 
     assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_creating_product_with_boolean_seller_id(client):
+    payload = {
+        "sellerId": True,
+        "title": "Valid Title",
+        "description": "Any description",
+        "price": 10.00,
+    }
+    response = client.post("/products", json=payload)
+
+    assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_adding_item_to_cart_with_boolean_product_id(client):
+    response = client.post("/cart/1/items", json={"productId": True})
+
+    assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_getting_product_with_boolean_path_id(client):
+    response = client.get("/products/true")
+    assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_getting_cart_with_boolean_user_id(client):
+    response = client.get("/cart/true")
+    assert_rfc7807(response, 400)
+
+
+def test_should_return_400_when_deleting_cart_item_with_boolean_item_id(client):
+    response = client.delete("/cart/1/items/true")
+    assert_rfc7807(response, 400)
