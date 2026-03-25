@@ -1,3 +1,4 @@
+from decimal import Decimal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,6 +8,8 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     PORT: int = 8080
     HOST: str = "0.0.0.0"
+    # digits acording to the max value of the price field in the products table
+    MAX_PRODUCT_PRICE: Decimal = Decimal("99999999999999.99")
 
     DATABASE_HOST: str = "db"
     DATABASE_PORT: int = 5432

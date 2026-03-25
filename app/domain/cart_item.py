@@ -22,7 +22,7 @@ class CartItem(Base):
         nullable=False,
     )
     title = Column(String, nullable=False)
-    unit_price = Column("unit_price", Numeric(10, 2), nullable=False)
+    unit_price = Column("unit_price", Numeric(20, 2), nullable=False)
     added_at = Column("added_at", DateTime, nullable=False, server_default=func.now())
 
     def __repr__(self):

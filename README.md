@@ -11,6 +11,7 @@
   - [Desafíos opcionales implementados](#desafíos-opcionales-implementados)
   - [Manejo de Errores](#manejo-de-errores)
   - [Ejecución de tests](#ejecución-de-tests)
+  - [CORRECCIÓN: Capacidad de Precios de Productos](#corrección-capacidad-de-precios-de-productos)
 ---
 
 ## Introducción
@@ -138,3 +139,29 @@ Si se prefiere ejecutar los tests sin Docker, se deben seguir los siguientes pas
    ```bash
    docker compose -f compose.test.yml --env-file .env.test down
    ```
+
+### CORRECCIÓN: Capacidad de Precios de Productos
+El manejo de precios opera en tres capas con capacidades distintas (las dos primeras dependen de la desarrolladora, yo, y la última del cliente):
+
+| Capa | Tipo | Capacidad Máxima | Rol |
+| :--- | :--- | :--- | :--- |
+| **Base de datos** | `Numeric(20, 2)` | Hasta 18 dígitos enteros (`999,999,999,999,999,999.99`) | Almacenamiento con margen de crecimiento |
+| **Validación (DTO)** | `MAX_PRODUCT_PRICE` | Hasta 14 dígitos enteros (`99,999,999,999,999.99` = 16 dígitos totales) | Filtro de entrada |
+| **Respuesta (JSON)** | `float` (IEEE 754) | ~15-16 dígitos significativos sin pérdida | Contrato de la API |
+
+> **¿Por qué la base de datos tiene más capacidad que el DTO?**
+> La base de datos usa `Numeric(20, 2)` intencionalmente como **margen de maniobra**, permitiendo que si en un futuro se decide aumentar el límite de precio (por ejemplo, migrando el contrato de la API a `string`), la base de datos ya esté preparada sin necesidad de ejecutar migraciones de esquema. La validación de entrada en los DTOs es la que impone el límite real.
+
+#### ¿Qué se puede hacer?
+
+- Crear productos con precios de hasta `99,999,999,999,999.99` (16 dígitos totales).
+- Agregar dichos productos al carrito sin errores de desbordamiento (`CartItem.unit_price` también es `Numeric(20, 2)`).
+- Recibir el precio como un número (`float`) en la respuesta JSON preservando la precisión completa.
+- Aumentar el límite hasta 18 dígitos enteros en el futuro solo modificando `MAX_PRODUCT_PRICE`, **siempre que se migre el contrato de la API a `string`**.
+
+#### ¿Qué NO se puede hacer?
+
+- Subir `MAX_PRODUCT_PRICE` por encima de 16 dígitos totales **mientras el contrato de la API devuelva `float`**. Pruebas realizadas con 18 dígitos demostraron que los clientes (librerías JSON) redondean `999,999,999,999,999,999.99` a `1,000,000,000,000,000,000.0`, corrompiendo el valor.
+- Enviar el precio como un `string` en el request (ej. `"100.00"`). La validación estricta (`strict=True`) rechaza entradas que no sean numéricas.
+
+<!-- > **Nota:** Si en el futuro se necesita soportar precios con más de 16 dígitos, se deberá migrar el contrato de respuesta a `string` y que los clientes interpreten el valor con tipos de alta precisión (`BigNumber`, `Decimal`, etc.). -->
