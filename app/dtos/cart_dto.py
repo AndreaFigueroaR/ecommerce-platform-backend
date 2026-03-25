@@ -15,7 +15,7 @@ class CartBaseSchema(BaseModel):
 
 
 class AddCartItemRequest(CartBaseSchema):
-    product_id: Annotated[int, Field(strict=True)]
+    product_id: Annotated[int, Field(strict=True, ge=1)]
 
 
 class CartItemResponse(CartBaseSchema):

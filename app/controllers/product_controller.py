@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException, Response, Path
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -32,7 +33,7 @@ def get_all_products(db: Session = Depends(get_db)):
 
 
 @products_router.get("/{id}", response_model=ProductDataResponse)
-def get_product(id: int, db: Session = Depends(get_db)):
+def get_product(id: Annotated[int, Path(ge=1)], db: Session = Depends(get_db)):
     product = product_service.get_product_by_id(db, id)
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -40,7 +41,11 @@ def get_product(id: int, db: Session = Depends(get_db)):
 
 
 @products_router.put("/{id}", response_model=ProductDataResponse)
-def update_product(id: int, body: UpdateProductRequest, db: Session = Depends(get_db)):
+def update_product(
+    id: Annotated[int, Path(ge=1)],
+    body: UpdateProductRequest,
+    db: Session = Depends(get_db),
+):
     product = product_service.update_product(db, id, body)
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -48,7 +53,7 @@ def update_product(id: int, body: UpdateProductRequest, db: Session = Depends(ge
 
 
 @products_router.delete("/{id}", status_code=204, response_class=Response)
-def delete_product(id: int, db: Session = Depends(get_db)):
+def delete_product(id: Annotated[int, Path(ge=1)], db: Session = Depends(get_db)):
     deleted = product_service.delete_product(db, id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Product not found")

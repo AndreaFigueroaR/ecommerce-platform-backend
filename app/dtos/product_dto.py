@@ -10,7 +10,7 @@ Price = Annotated[
 
 
 class CreateProductRequest(BaseModel):
-    seller_id: Annotated[int, Field(alias="sellerId", strict=True)]
+    seller_id: Annotated[int, Field(alias="sellerId", strict=True, ge=1)]
     title: Annotated[str, Field(min_length=1, pattern=r".*\S.*")]
     description: str
     price: Annotated[Decimal, Field(ge=0.01)]
