@@ -11,13 +11,13 @@ Price = Annotated[
 
 class CreateProductRequest(BaseModel):
     seller_id: Annotated[int, Field(alias="sellerId")]
-    title: str
+    title: Annotated[str, Field(min_length=1)]
     description: str
     price: Annotated[Decimal, Field(ge=0.01)]
 
 
 class UpdateProductRequest(BaseModel):
-    title: str
+    title: Annotated[str, Field(min_length=1)]
     description: str
     price: Annotated[Decimal, Field(ge=0.01)]
 
