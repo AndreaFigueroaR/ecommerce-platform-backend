@@ -1,8 +1,9 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, Response, Path
+from fastapi import APIRouter, Depends, HTTPException, Response, Path
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.domain.exceptions import ProductNotFoundException, CartItemNotFoundException
 from app.dtos.cart_dto import AddCartItemRequest, CartDataResponse, CartItemDataResponse
 from app.services import cart_service
 
@@ -28,7 +29,10 @@ def add_item_to_cart(
     request: AddCartItemRequest,
     db: Session = Depends(get_db),
 ):
-    item_response = cart_service.add_item_to_cart(db, userId, request)
+    try:
+        item_response = cart_service.add_item_to_cart(db, userId, request)
+    except ProductNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
     return {"data": item_response}
 
 
@@ -40,4 +44,7 @@ def remove_item(
     cartItemId: Annotated[int, Path(ge=1)],
     db: Session = Depends(get_db),
 ):
-    cart_service.remove_item_from_cart(db, userId, cartItemId)
+    try:
+        cart_service.remove_item_from_cart(db, userId, cartItemId)
+    except CartItemNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))

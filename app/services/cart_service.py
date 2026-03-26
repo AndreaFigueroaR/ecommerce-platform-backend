@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
 
 from app.domain.cart_item import CartItem
+from app.domain.exceptions import ProductNotFoundException, CartItemNotFoundException
 from app.dtos.cart_dto import AddCartItemRequest, CartResponse, CartItemResponse
 from app.repositories import cart_repository, product_repository
 
@@ -26,7 +26,7 @@ def add_item_to_cart(
 ) -> CartItemResponse:
     product = product_repository.get_by_id(db, request.product_id)
     if product is None:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise ProductNotFoundException(request.product_id)
 
     cart_item = CartItem(
         user_id=user_id,
@@ -41,5 +41,5 @@ def add_item_to_cart(
 def remove_item_from_cart(db: Session, user_id: int, cart_item_id: int) -> None:
     cart_item = cart_repository.get_item_by_id_and_user(db, cart_item_id, user_id)
     if cart_item is None:
-        raise HTTPException(status_code=404, detail="Cart item not found for this user")
+        raise CartItemNotFoundException(cart_item_id)
     cart_repository.delete_item(db, cart_item)
