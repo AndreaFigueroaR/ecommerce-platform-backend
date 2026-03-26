@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from app.core.logger import log
 
 RFC7807_CONTENT_TYPE = "application/problem+json"
 
@@ -49,7 +50,14 @@ def register_error_handlers(app: FastAPI):
     async def catch_unhandled_exceptions(request: Request, call_next):
         try:
             return await call_next(request)
-        except Exception:
+        except Exception as e:
+            log.exception(
+                f"Unhandled exception: {e}",
+                path=request.url.path,
+                method=request.method,
+                query_params=request.query_params,
+                body=request.body,
+            )
             return problem_response(
                 status=500,
                 title="Internal Server Error",
