@@ -12,7 +12,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY ./app ./app
+COPY alembic.ini .
+COPY ./alembic ./alembic
 
 EXPOSE $PORT
 
-CMD ["sh", "-c", "uvicorn app.main:app --host $HOST --port $PORT"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host $HOST --port $PORT"]

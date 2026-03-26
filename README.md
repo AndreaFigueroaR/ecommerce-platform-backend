@@ -47,6 +47,25 @@ Ejecute el siguiente comando para apagar la base de datos y la API:
 docker compose -f compose.yaml --env-file .env.example down -v
 ```
 
+### 4. Migraciones de base de datos (Alembic)
+
+Las migraciones se ejecutan **dentro del contenedor** de la API (que ya tiene Alembic instalado y con acceso a la base de datos).
+
+**Generar una nueva migración** tras modificar los modelos de dominio (`app/domain/`):
+```bash
+docker compose --env-file .env.example exec api alembic revision --autogenerate -m "descripción del cambio"
+```
+
+**Aplicar las migraciones pendientes** a la base de datos:
+```bash
+docker compose --env-file .env.example exec api alembic upgrade head
+```
+
+> [!IMPORTANT]
+> La infraestructura debe estar levantada (`up -d`) antes de ejecutar estos comandos. Las migraciones generadas dentro del contenedor se almacenan en `alembic/versions/`.
+
+#### ¿Cómo cambiaría esto al migrar a la nube?
+
 ## Integración Continua (CI)
 
 ### ¿Cómo funciona?
