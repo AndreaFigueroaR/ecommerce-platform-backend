@@ -1,8 +1,10 @@
 from unittest.mock import MagicMock
 from decimal import Decimal
+import pytest
 from app.services import product_service
 from app.dtos.product_dto import CreateProductRequest, UpdateProductRequest
 from app.domain.product import Product
+from app.domain.exceptions import ProductNotFoundException
 
 
 def test_create_product_should_call_repository(monkeypatch):
@@ -30,8 +32,8 @@ def test_create_product_should_call_repository(monkeypatch):
     assert created_product.price == Decimal("10.50")
 
 
-def test_update_product_should_return_none_if_not_found(monkeypatch):
-    """Unit test: checks that update_product returns None if the product does not exist."""
+def test_update_product_should_raise_exception_if_not_found(monkeypatch):
+    """Unit test: checks that update_product raises ProductNotFoundException if the product does not exist."""
     # Arrange
     mock_repo = MagicMock()
     mock_repo.get_by_id_for_update.return_value = None
@@ -40,11 +42,10 @@ def test_update_product_should_return_none_if_not_found(monkeypatch):
     db = MagicMock()
     data = UpdateProductRequest(title="New", description="New", price=Decimal("20.00"))
 
-    # Act
-    result = product_service.update_product(db, 1, data)
-
-    # Assert
-    assert result is None
+    # Act & Assert
+    with pytest.raises(ProductNotFoundException) as excinfo:
+        product_service.update_product(db, 1, data)
+    assert excinfo.value.product_id == 1
     assert not mock_repo.update.called
 
 
@@ -74,8 +75,8 @@ def test_update_product_should_update_and_save(monkeypatch):
     assert mock_repo.update.called
 
 
-def test_delete_product_should_return_false_if_not_found(monkeypatch):
-    """Unit test: checks that delete_product returns False if the product does not exist."""
+def test_delete_product_should_raise_exception_if_not_found(monkeypatch):
+    """Unit test: checks that delete_product raises ProductNotFoundException if the product does not exist."""
     # Arrange
     mock_repo = MagicMock()
     mock_repo.get_by_id_for_update.return_value = None
@@ -83,9 +84,8 @@ def test_delete_product_should_return_false_if_not_found(monkeypatch):
 
     db = MagicMock()
 
-    # Act
-    result = product_service.delete_product(db, 1)
-
-    # Assert
-    assert result is False
+    # Act & Assert
+    with pytest.raises(ProductNotFoundException) as excinfo:
+        product_service.delete_product(db, 1)
+    assert excinfo.value.product_id == 1
     assert not mock_repo.delete.called

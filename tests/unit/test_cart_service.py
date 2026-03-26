@@ -1,13 +1,13 @@
 from unittest.mock import MagicMock
 import pytest
-from fastapi import HTTPException
 from app.services import cart_service
 from app.dtos.cart_dto import AddCartItemRequest
 from app.domain.product import Product
+from app.domain.exceptions import ProductNotFoundException, CartItemNotFoundException
 
 
-def test_add_item_to_cart_should_raise_404_if_product_not_found(monkeypatch):
-    """Unit test: checks that add_item_to_cart raises HTTPException 404 if product is missing."""
+def test_add_item_to_cart_should_raise_exception_if_product_not_found(monkeypatch):
+    """Unit test: checks that add_item_to_cart raises ProductNotFoundException if product is missing."""
     # Arrange
     mock_prod_repo = MagicMock()
     mock_prod_repo.get_by_id.return_value = None
@@ -17,10 +17,9 @@ def test_add_item_to_cart_should_raise_404_if_product_not_found(monkeypatch):
     request = AddCartItemRequest(productId=999)
 
     # Act & Assert
-    with pytest.raises(HTTPException) as excinfo:
+    with pytest.raises(ProductNotFoundException) as excinfo:
         cart_service.add_item_to_cart(db, 1, request)
-    assert excinfo.value.status_code == 404
-    assert excinfo.value.detail == "Product not found"
+    assert excinfo.value.product_id == 999
 
 
 def test_add_item_to_cart_should_call_cart_repository_on_success(monkeypatch):
@@ -58,8 +57,8 @@ def test_add_item_to_cart_should_call_cart_repository_on_success(monkeypatch):
     assert result.unit_price == 10.0
 
 
-def test_remove_item_from_cart_should_raise_404_if_item_not_found(monkeypatch):
-    """Unit test: checks that remove_item_from_cart raises 404 if the item doesn't exist for the user."""
+def test_remove_item_from_cart_should_raise_exception_if_item_not_found(monkeypatch):
+    """Unit test: checks that remove_item_from_cart raises CartItemNotFoundException if the item doesn't exist."""
     # Arrange
     mock_cart_repo = MagicMock()
     mock_cart_repo.get_item_by_id_and_user.return_value = None
@@ -68,6 +67,6 @@ def test_remove_item_from_cart_should_raise_404_if_item_not_found(monkeypatch):
     db = MagicMock()
 
     # Act & Assert
-    with pytest.raises(HTTPException) as excinfo:
+    with pytest.raises(CartItemNotFoundException) as excinfo:
         cart_service.remove_item_from_cart(db, 1, 999)
-    assert excinfo.value.status_code == 404
+    assert excinfo.value.cart_item_id == 999
