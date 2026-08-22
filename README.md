@@ -168,3 +168,20 @@ El manejo de precios opera en tres capas con capacidades distintas (las dos prim
 - Enviar el precio como un `string` en el request (ej. `"100.00"`). La validación estricta (`strict=True`) rechaza entradas que no sean numéricas.
 
 <!-- > **Nota:** Si en el futuro se necesita soportar precios con más de 16 dígitos, se deberá migrar el contrato de respuesta a `string` y que los clientes interpreten el valor con tipos de alta precisión (`BigNumber`, `Decimal`, etc.). -->
+
+### Migraciones de base de datos gestionadas con Alembic
+
+Las migraciones se ejecutan **dentro del contenedor** de la API (que ya tiene Alembic instalado y con acceso a la base de datos).
+
+**Generar una nueva migración** tras modificar los modelos de dominio (`app/domain/`):
+```bash
+docker compose --env-file .env.example exec api alembic revision --autogenerate -m "descripción del cambio"
+```
+
+**Aplicar las migraciones pendientes** a la base de datos:
+```bash
+docker compose --env-file .env.example exec api alembic upgrade head
+```
+
+> [!IMPORTANT]
+> La infraestructura debe estar levantada (`up -d`) antes de ejecutar estos comandos. Las migraciones generadas dentro del contenedor se almacenan en `alembic/versions/`.
