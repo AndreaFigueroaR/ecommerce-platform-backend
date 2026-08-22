@@ -158,6 +158,8 @@ El manejo de precios opera en tres capas con capacidades distintas (las dos prim
 - Agregar dichos productos al carrito sin errores de desbordamiento (`CartItem.unit_price` también es `Numeric(20, 2)`).
 - Recibir el precio como un número (`float`) en la respuesta JSON preservando la precisión completa.
 - Aumentar el límite hasta 18 dígitos enteros en el futuro solo modificando `MAX_PRODUCT_PRICE`, **siempre que se migre el contrato de la API a `string`**.
+- Implementar mecanismos de control de migraciones en los esquemas de las bases de datos
+- Incluir algún seeder con datos que faciliten el setup de un entorno local de desarrollo
 
 #### ¿Qué NO se puede hacer?
 
