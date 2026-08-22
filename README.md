@@ -1,4 +1,4 @@
-# Trabajo Práctico Individual - Ingeniería de Software 2
+# Servicio backend de Gestión de carritos de compra y usuarios
 
 ## Índice
 - [Introducción](#introducción)
